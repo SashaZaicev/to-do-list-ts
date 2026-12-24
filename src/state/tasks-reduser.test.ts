@@ -1,6 +1,5 @@
-import {TasksStateType, TodoListType} from '../AppWithRedux';
-import {addTaskAC, changeTaskStatusAC, changeTaskTitleAC, removeTaskAC, tasksReducer} from "./tasks-reduser";
-import {addTodolistAC, removeTodolistAC} from "./todolists-reduser";
+import {tasksReducer, actionTaskC, TasksStateType} from "./tasks-reduser";
+import {todolistsReducer, actionTodoC, FilterValueType, TodolistDomainType as TodoListType} from "./todolists-reduser";
 import {v1} from "uuid";
 
 let todolistId1: string;
@@ -20,30 +19,30 @@ beforeEach(() => {
 test('correct task should be deleted from correct array', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = removeTaskAC("2", "todolistId2");
+    const action = actionTaskC.removeTaskAC("2", "todolistId2");
 
     const endState = tasksReducer(startState, action)
 
     expect(endState).toEqual({
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "3", title: "tea", status: 0}
         ]
     });
 
@@ -51,18 +50,18 @@ test('correct task should be deleted from correct array', () => {
 test('correct task should be added to correct array', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = addTaskAC("juce", "todolistId2");
+    const action = actionTaskC.addTaskAC({...startState["todolistId2"][0], id:v1(), title:"juce", todoListId:"todolistId2",status:0});
 
     const endState = tasksReducer(startState, action)
 
@@ -70,44 +69,44 @@ test('correct task should be added to correct array', () => {
     expect(endState["todolistId2"].length).toBe(4);
     expect(endState["todolistId2"][0].id).toBeDefined();
     expect(endState["todolistId2"][0].title).toBe("juce");
-    expect(endState["todolistId2"][0].isDone).toBe(false);
+    expect(endState["todolistId2"][0].status).toBe(0);
 });
 test('status of specified task should be changed', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = changeTaskStatusAC("2", false, "todolistId2");
+    const action = actionTaskC.updateTaskAC("2", {status:0}, "todolistId2");
 
     const endState = tasksReducer(startState, action)
 
-    expect(endState["todolistId2"][1].isDone).toBeFalsy();
-    expect(endState["todolistId1"][1].isDone).toBeTruthy();
+    expect(endState["todolistId2"][1].status).toBeFalsy();
+    expect(endState["todolistId1"][1].status).toBeTruthy();
 });
 test('title of specified task should be changed', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = changeTaskTitleAC("2", "Milkyway", "todolistId2");
+    const action = actionTaskC.updateTaskAC("2", {title:"Milkyway"}, "todolistId2");
     const endState = tasksReducer(startState, action)
 
     expect(endState["todolistId2"][1].title).toBe("Milkyway");
@@ -117,18 +116,18 @@ test('title of specified task should be changed', () => {
 test('new array should be added when new todolist is added', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = addTodolistAC("new todolist");
+    const action = actionTodoC.addTodolistAC({id:v1(),title:"new todolist",order:0,addedDate:""});
 
     const endState = tasksReducer(startState, action)
 
@@ -147,18 +146,18 @@ test('new array should be added when new todolist is added', () => {
 test('property with todolistId should be deleted', () => {
     const startState: TasksStateType = {
         "todolistId1": [
-            {id: "1", title: "CSS", isDone: false},
-            {id: "2", title: "JS", isDone: true},
-            {id: "3", title: "React", isDone: false}
+            {id: "1", title: "CSS", status: 0},
+            {id: "2", title: "JS", status: 2},
+            {id: "3", title: "React", status: 0}
         ],
         "todolistId2": [
-            {id: "1", title: "bread", isDone: false},
-            {id: "2", title: "milk", isDone: true},
-            {id: "3", title: "tea", isDone: false}
+            {id: "1", title: "bread", status: 0},
+            {id: "2", title: "milk", status: 2},
+            {id: "3", title: "tea", status: 0}
         ]
     };
 
-    const action = removeTodolistAC("todolistId2");
+    const action = actionTodoC.removeTodolistAC("todolistId2");
 
     const endState = tasksReducer(startState, action)
 
@@ -168,4 +167,3 @@ test('property with todolistId should be deleted', () => {
     expect(keys.length).toBe(1);
     expect(endState["todolistId2"]).toBeUndefined();
 });
-
