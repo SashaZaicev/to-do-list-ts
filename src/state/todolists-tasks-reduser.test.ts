@@ -1,6 +1,5 @@
-import {TasksStateType, TodoListType} from "../AppWithRedux";
-import {addTodolistAC, removeTodolistAC, setTodolistsAC, todolistsReducer} from "./todolists-reduser";
-import {tasksReducer} from "./tasks-reduser";
+import {tasksReducer, actionTaskC, TasksStateType} from "./tasks-reduser";
+import {todolistsReducer, actionTodoC, FilterValueType, TodolistDomainType as TodoListType} from "./todolists-reduser";
 import {v1} from "uuid";
 
 let todolistId1: string;
@@ -25,7 +24,7 @@ test('ids should be equals', () => {
     const startTasksState: TasksStateType = {};
     const startTodolistsState: Array<TodoListType> = [];
 
-    const action = addTodolistAC("new todolist");
+    const action = actionTodoC.addTodolistAC({id:v1(),title:"new todolist",order:0,addedDate:""});
 
     const endTasksState = tasksReducer(startTasksState, action)
     const endTodolistsState = todolistsReducer(startTodolistsState, action)
@@ -34,12 +33,12 @@ test('ids should be equals', () => {
     const idFromTasks = keys[0];
     const idFromTodolists = endTodolistsState[0].id;
 
-    expect(idFromTasks).toBe(action.todolistId);
-    expect(idFromTodolists).toBe(action.todolistId);
+    expect(idFromTasks).toBe(action.todolist.id);
+    expect(idFromTodolists).toBe(action.todolist.id);
 });
 test('property with todolistId should be deleted', () => {
-    const startTasksState: TasksStateType = {};
-    const action = removeTodolistAC(todolistId2);
+    const startTasksState: TasksStateType = {[todolistId1]: [], [todolistId2]: []};
+    const action = actionTodoC.removeTodolistAC(todolistId2);
 
     const endState = tasksReducer(startTasksState, action)
 
@@ -49,9 +48,9 @@ test('property with todolistId should be deleted', () => {
     expect(endState[todolistId2]).not.toBeDefined();
 });
 test('empty array should be added when we set todolists', () => {
-    const action = setTodolistsAC([
+    const action = actionTodoC.setTodolistsAC([
         {id: todolistId1, title: "What to learn",order:0, addedDate: ''},
-        {id: todolistId2, title: "New Todolist",order:0, addedDate: ''}]
+        {id: todolistId2, title: "New Todolist",order:0, addedDate: ''}
 ])
 
     const endState = tasksReducer({}, action)
@@ -59,6 +58,6 @@ test('empty array should be added when we set todolists', () => {
     const keys = Object.keys(endState);
 
     expect(keys.length).toBe(2);
-    expect(endState['1']).toStrictEqual([]);
-    expect(endState['2']).toStrictEqual([]);
+    expect(endState[todolistId1]).toStrictEqual([]);
+    expect(endState[todolistId2]).toStrictEqual([]);
 })

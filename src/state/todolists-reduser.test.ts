@@ -1,10 +1,5 @@
-import {
-    addTodolistAC,
-    changeTodolistFilterAC,
-    changeTodolistTitleAC,
-    removeTodolistAC, setTodolistsAC,
-    todolistsReducer
-} from './todolists-reduser';
+import {tasksReducer, actionTaskC, TasksStateType} from "./tasks-reduser";
+import {todolistsReducer, actionTodoC, FilterValueType, TodolistDomainType as TodoListType} from "./todolists-reduser";
 import {v1} from 'uuid';
 import {FilterValueType, TodoListType} from '../AppWithRedux';
 
@@ -30,7 +25,7 @@ test('correct todolist should be removed', () => {
     //     {id: todolistId2, title: "What to buy", filter: "all"}
     // ]
 
-    const endState = todolistsReducer(startState, removeTodolistAC(todolistId1))
+    const endState = todolistsReducer(startState, actionTodoC.removeTodolistAC(todolistId1))
 
     expect(endState.length).toBe(1);
     expect(endState[0].id).toBe(todolistId2);
@@ -47,7 +42,7 @@ test('correct todolist should be added', () => {
     //     {id: todolistId2, title: "What to buy", filter: "all"}
     // ]
 
-    const endState = todolistsReducer(startState, addTodolistAC(newTodolistTitle))
+    const endState = todolistsReducer(startState, actionTodoC.addTodolistAC({id:v1(),title:newTodolistTitle,order:0,addedDate:""}))
 
     expect(endState.length).toBe(3);
     expect(endState[0].title).toBe(newTodolistTitle);
@@ -65,7 +60,7 @@ test('correct todolist should change its name', () => {
     //     {id: todolistId1, title: "What to learn", filter: "all"},
     //     {id: todolistId2, title: "What to buy", filter: "all"}
     // ]
-    const action = changeTodolistTitleAC(todolistId2, newTodolistTitle);
+    const action = actionTodoC.changeTodolistTitleAC(todolistId2, newTodolistTitle);
 
     const endState = todolistsReducer(startState, action);
 
@@ -83,7 +78,7 @@ test('correct filter of todolist should be changed', () => {
     //     {id: todolistId2, title: "What to buy", filter: "all"}
     // ]
 
-    const action = changeTodolistFilterAC(todolistId2, newFilter);
+    const action = actionTodoC.changeTodolistFilterAC(todolistId2, newFilter);
 
     const endState = todolistsReducer(startState, action);
 
@@ -93,7 +88,7 @@ test('correct filter of todolist should be changed', () => {
 
 test('todolist should be set to the state', () => {
 
-    const action = setTodolistsAC(startState);
+    const action = actionTodoC.setTodolistsAC(startState);
 
     const endState = todolistsReducer([], action);
 
